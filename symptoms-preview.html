@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Symptoms - HealthConnect</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: #f9fafb;
+        }
+
+        /* Top Navigation */
+        .top-nav {
+            background: white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .top-nav-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+
+        .nav-btn {
+            padding: 8px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: #f3f4f6;
+        }
+
+        .nav-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .nav-right {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Hero Banner */
+        .hero-banner {
+            position: relative;
+            height: 192px;
+            background: linear-gradient(to right, #60a5fa, #3b82f6);
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background-image: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.4;
+        }
+
+        .hero-content {
+            position: relative;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 20px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .hero-title {
+            font-size: 30px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1024px;
+            margin: 0 auto;
+            padding: 32px 20px 120px;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            padding: 32px;
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .form-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 64px;
+            height: 64px;
+            background: #fee2e2;
+            border-radius: 50%;
+            margin-bottom: 16px;
+        }
+
+        .form-title {
+            font-size: 30px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .form-subtitle {
+            color: #6b7280;
+        }
+
+        .form-section {
+            margin-bottom: 32px;
+        }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 16px;
+        }
+
+        .label-dot {
+            width: 12px;
+            height: 12px;
+            background: #9ca3af;
+            border-radius: 50%;
+            margin-right: 12px;
+        }
+
+        .required {
+            color: #ef4444;
+            margin-left: 4px;
+        }
+
+        /* Symptoms Grid */
+        .symptoms-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        @media (min-width: 640px) {
+            .symptoms-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .symptoms-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .symptom-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .symptom-btn:hover {
+            border-color: #d1d5db;
+        }
+
+        .symptom-btn.selected {
+            border-color: currentColor;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .symptom-btn.fever.selected { background: #fef2f2; border-color: #dc2626; color: #991b1b; }
+        .symptom-btn.cough.selected { background: #fff7ed; border-color: #ea580c; color: #9a3412; }
+        .symptom-btn.throat.selected { background: #fef2f2; border-color: #dc2626; color: #991b1b; }
+        .symptom-btn.headache.selected { background: #fce7f3; border-color: #ec4899; color: #831843; }
+        .symptom-btn.fatigue.selected { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+        .symptom-btn.body.selected { background: #fef2f2; border-color: #dc2626; color: #991b1b; }
+        .symptom-btn.breath.selected { background: #eff6ff; border-color: #3b82f6; color: #1e3a8a; }
+        .symptom-btn.taste.selected { background: #f0fdf4; border-color: #22c55e; color: #14532d; }
+        .symptom-btn.nose.selected { background: #eff6ff; border-color: #3b82f6; color: #1e3a8a; }
+        .symptom-btn.diarrhea.selected { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+        .symptom-btn.nausea.selected { background: #f0fdf4; border-color: #22c55e; color: #14532d; }
+        .symptom-btn.rash.selected { background: #fef2f2; border-color: #dc2626; color: #991b1b; }
+
+        /* Input Fields */
+        input[type="text"],
+        input[type="date"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .input-with-icon {
+            position: relative;
+            max-width: 384px;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+
+        .input-with-icon input {
+            padding-left: 48px;
+        }
+
+        /* Temperature Unit Toggle */
+        .temp-container {
+            display: flex;
+            gap: 12px;
+            max-width: 384px;
+        }
+
+        .temp-input {
+            flex: 1;
+        }
+
+        .unit-toggle {
+            display: flex;
+            background: #f3f4f6;
+            border-radius: 8px;
+            padding: 4px;
+        }
+
+        .unit-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            color: #6b7280;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .unit-btn.active {
+            background: white;
+            color: #3b82f6;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* File Upload */
+        .file-upload {
+            border: 2px dashed #d1d5db;
+            border-radius: 8px;
+            padding: 32px;
+            text-align: center;
+            transition: border-color 0.2s;
+            cursor: pointer;
+        }
+
+        .file-upload:hover {
+            border-color: #60a5fa;
+        }
+
+        .upload-icon {
+            width: 48px;
+            height: 48px;
+            color: #9ca3af;
+            margin: 0 auto 12px;
+        }
+
+        .upload-text {
+            color: #3b82f6;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .upload-subtext {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .file-list {
+            margin-top: 16px;
+            text-align: left;
+        }
+
+        .file-item {
+            font-size: 14px;
+            color: #4b5563;
+            padding: 4px 0;
+        }
+
+        /* Submit Button */
+        .submit-container {
+            display: flex;
+            justify-content: center;
+            padding-top: 16px;
+        }
+
+        .submit-btn {
+            padding: 16px 48px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s;
+        }
+
+        .submit-btn:hover {
+            background: #2563eb;
+            transform: scale(1.05);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #e5e7eb;
+            box-shadow: 0 -4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .bottom-nav-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 24px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            color: #6b7280;
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover {
+            background: #f9fafb;
+        }
+
+        .nav-item.active {
+            background: #eff6ff;
+            color: #3b82f6;
+        }
+
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 4px;
+        }
+
+        .nav-label {
+            font-size: 12px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav class="top-nav">
+        <div class="top-nav-container">
+            <button class="nav-btn" onclick="alert('Navigate to home')">
+                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+            </button>
+            
+            <h1 class="nav-title">Report Symptoms</h1>
+            
+            <div class="nav-right">
+                <button class="nav-btn">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </button>
+                <button class="nav-btn">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Banner -->
+    <div class="hero-banner">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+            <h2 class="hero-title">Welcome, Ramesh!</h2>
+            <button class="nav-btn" style="background: rgba(255,255,255,0.2);">
+                <svg width="24" height="24" fill="none" stroke="white" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="form-card">
+            <!-- Form Header -->
+            <div class="form-header">
+                <div class="form-icon">
+                    <svg width="32" height="32" fill="none" stroke="#dc2626" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    </svg>
+                </div>
+                <h2 class="form-title">Report Symptoms</h2>
+                <p class="form-subtitle">Please describe your symptoms by filling out the form below:</p>
+            </div>
+
+            <form id="symptomForm">
+                <!-- Symptoms Selection -->
+                <div class="form-section">
+                    <label class="form-label">
+                        <span class="label-dot"></span>
+                        What symptoms are you experiencing?
+                    </label>
+                    <div class="symptoms-grid" id="symptomsGrid">
+                        <!-- Symptoms will be populated by JavaScript -->
+                    </div>
+                    <input type="text" placeholder="Other:" style="margin-top: 12px; max-width: 256px;">
+                </div>
+
+                <!-- Start Date -->
+                <div class="form-section">
+                    <label class="form-label">
+                        <span class="label-dot"></span>
+                        When did the symptoms start?
+                        <span class="required">*</span>
+                    </label>
+                    <div class="input-with-icon">
+                        <svg class="input-icon" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <input type="date" required>
+                    </div>
+                </div>
+
+                <!-- Temperature -->
+                <div class="form-section">
+                    <label class="form-label">
+                        <span class="label-dot"></span>
+                        What is your current temperature?
+                        <span class="required">*</span>
+                    </label>
+                    <div class="temp-container">
+                        <div class="input-with-icon temp-input">
+                            <svg class="input-icon" width="20" height="20" fill="none" stroke="#dc2626" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                            </svg>
+                            <input type="number" step="0.1" placeholder="101.2" required>
+                        </div>
+                        <div class="unit-toggle">
+                            <button type="button" class="unit-btn active" onclick="toggleUnit(this, 'F')">°F</button>
+                            <button type="button" class="unit-btn" onclick="toggleUnit(this, 'C')">°C</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact History -->
+                <div class="form-section">
+                    <label class="form-label">
+                        <span class="label-dot"></span>
+                        Have you been in contact with any confirmed cases of infectious disease?
+                    </label>
+                    <select style="max-width: 384px;">
+                        <option value="">Please select</option>
+                        <option value="yes">Yes</option>
+                        <option value="no">No</option>
+                        <option value="unsure">Not sure</option>
+                    </select>
+                </div>
+
+                <!-- File Upload -->
+                <div class="form-section">
+                    <label class="form-label">
+                        <span class="label-dot" style="background: #60a5fa;"></span>
+                        Upload any relevant photos or documents (e.g., test results, prescriptions):
+                    </label>
+                    <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+                        <input type="file" id="fileInput" multiple style="display: none;" onchange="handleFiles(this.files)">
+                        <svg class="upload-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                        </svg>
+                        <p class="upload-text">Upload File</p>
+                        <p class="upload-subtext">Or drag and drop here</p>
+                        <div id="fileList" class="file-list"></div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="submit-container">
+                    <button type="submit" class="submit-btn">Submit</button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="bottom-nav-container">
+            <button class="nav-item active">
+                <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+                <span class="nav-label">Home</span>
+            </button>
+            <button class="nav-item">
+                <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span class="nav-label">My Reports</span>
+            </button>
+            <button class="nav-item">
+                <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                </svg>
+                <span class="nav-label">Health Tips</span>
+            </button>
+        </div>
+    </nav>
+
+    <script>
+        const symptoms = [
+            { id: 'fever', label: 'Fever', icon: '🌡️', class: 'fever' },
+            { id: 'cough', label: 'Cough', icon: '🗣️', class: 'cough' },
+            { id: 'throat', label: 'Sore Throat', icon: '⚠️', class: 'throat' },
+            { id: 'headache', label: 'Headache', icon: '🧠', class: 'headache' },
+            { id: 'fatigue', label: 'Fatigue', icon: '🔋', class: 'fatigue' },
+            { id: 'body', label: 'Body Aches', icon: '💪', class: 'body' },
+            { id: 'breath', label: 'Shortness of Breath', icon: '🫁', class: 'breath' },
+            { id: 'taste', label: 'Loss of Taste or Smell', icon: '👃', class: 'taste' },
+            { id: 'nose', label: 'Runny Nose', icon: '💧', class: 'nose' },
+            { id: 'diarrhea', label: 'Diarrhea', icon: '🚽', class: 'diarrhea' },
+            { id: 'nausea', label: 'Nausea/ Vomiting', icon: '🤢', class: 'nausea' },
+            { id: 'rash', label: 'Rash', icon: '🔴', class: 'rash' }
+        ];
+
+        const selectedSymptoms = new Set();
+        const grid = document.getElementById('symptomsGrid');
+
+        symptoms.forEach(symptom => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `symptom-btn ${symptom.class}`;
+            btn.innerHTML = `<span style="font-size: 24px;">${symptom.icon}</span><span>${symptom.label}</span>`;
+            btn.onclick = () => toggleSymptom(btn, symptom.id);
+            grid.appendChild(btn);
+        });
+
+        function toggleSymptom(btn, id) {
+            if (selectedSymptoms.has(id)) {
+                selectedSymptoms.delete(id);
+                btn.classList.remove('selected');
+            } else {
+                selectedSymptoms.add(id);
+                btn.classList.add('selected');
+            }
+        }
+
+        function toggleUnit(btn, unit) {
+            document.querySelectorAll('.unit-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function handleFiles(files) {
+            const fileList = document.getElementById('fileList');
+            fileList.innerHTML = '<p style="font-weight: 500; font-size: 14px; color: #374151; margin-bottom: 8px;">Uploaded files:</p>';
+            Array.from(files).forEach(file => {
+                const item = document.createElement('div');
+                item.className = 'file-item';
+                item.textContent = `📄 ${file.name}`;
+                fileList.appendChild(item);
+            });
+        }
+
+        document.getElementById('symptomForm').onsubmit = (e) => {
+            e.preventDefault();
+            alert('Symptoms submitted successfully!\n\nSelected symptoms: ' + Array.from(selectedSymptoms).join(', '));
+        };
+    </script>
+</body>
+</html>
